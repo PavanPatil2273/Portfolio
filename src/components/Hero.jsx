@@ -66,10 +66,7 @@ export function Hero({ onExplore }) {
           transition={{ duration: 0.6, delay: 0.18, ease: EDITORIAL_EASE }}
           className="hidden sm:flex items-center gap-2.5 text-[11px] uppercase tracking-[0.2em] text-[#8E8A82]"
         >
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E45235] opacity-60" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#E45235]" />
-          </span>
+          <span className="inline-flex rounded-full h-2 w-2 bg-[#E45235]" />
           <span>{profile.location}</span>
         </motion.div>
       </div>

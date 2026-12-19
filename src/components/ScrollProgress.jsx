@@ -1,18 +1,31 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { motion, useScroll, useSpring } from 'framer-motion'
 
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll()
   const smoothScaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
+    stiffness: 220,
+    damping: 32,
     restDelta: 0.001,
   })
-  const [percent, setPercent] = useState(0)
+
+  const counterWrapRef = useRef(null)
+  const counterTextRef = useRef(null)
+  const lastPercentRef = useRef(-1)
 
   useEffect(() => {
     const unsubscribe = scrollYProgress.on('change', (latest) => {
-      setPercent(Math.round(Math.min(1, Math.max(0, latest)) * 100))
+      const next = Math.round(Math.min(1, Math.max(0, latest)) * 100)
+      if (next === lastPercentRef.current) return
+      lastPercentRef.current = next
+
+      // Update DOM directly — zero React re-renders during scroll
+      if (counterTextRef.current) {
+        counterTextRef.current.textContent = String(next).padStart(2, '0')
+      }
+      if (counterWrapRef.current) {
+        counterWrapRef.current.style.opacity = next > 2 ? '1' : '0'
+      }
     })
     return () => unsubscribe()
   }, [scrollYProgress])
@@ -29,18 +42,20 @@ export function ScrollProgress() {
         />
       </div>
 
-      <motion.div
+      <div
+        ref={counterWrapRef}
         aria-hidden="true"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: percent > 2 ? 1 : 0 }}
-        transition={{ duration: 0.35 }}
-        className="fixed bottom-6 right-6 z-40 hidden md:flex items-center gap-2 pointer-events-none select-none"
+        style={{ opacity: 0 }}
+        className="fixed bottom-6 right-6 z-40 hidden md:flex items-center gap-2 pointer-events-none select-none transition-opacity duration-300"
       >
         <span className="h-[1px] w-5 bg-[#F4F2EE]/25" />
-        <span className="text-[11px] tracking-[0.2em] text-[#8E8A82] tabular-nums">
-          {String(percent).padStart(2, '0')}
+        <span
+          ref={counterTextRef}
+          className="text-[11px] tracking-[0.2em] text-[#8E8A82] tabular-nums"
+        >
+          00
         </span>
-      </motion.div>
+      </div>
     </>
   )
 }

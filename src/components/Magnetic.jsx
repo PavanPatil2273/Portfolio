@@ -1,46 +1,62 @@
 import { useRef } from 'react'
-import { motion, useMotionValue, useSpring } from 'framer-motion'
 
+/**
+ * Lightweight GPU-only magnetic wrapper.
+ * Uses direct CSS transform (no Framer Motion spring loops per button)
+ * and skips pointer tracking on touch devices.
+ */
 export function Magnetic({
   children,
-  strength = 0.28,
+  strength = 0.24,
   className = '',
-  radius = 80,
+  maxOffset = 10,
 }) {
   const ref = useRef(null)
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
+  const rectRef = useRef(null)
 
-  const springX = useSpring(x, { stiffness: 220, damping: 18, mass: 0.4 })
-  const springY = useSpring(y, { stiffness: 220, damping: 18, mass: 0.4 })
+  const handleMouseEnter = () => {
+    if (
+      !ref.current ||
+      typeof window === 'undefined' ||
+      !window.matchMedia('(pointer: fine)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      rectRef.current = null
+      return
+    }
+    rectRef.current = ref.current.getBoundingClientRect()
+  }
 
   const handleMouseMove = (event) => {
-    if (!ref.current) return
-    const rect = ref.current.getBoundingClientRect()
-    const centerX = rect.left + rect.width / 2
-    const centerY = rect.top + rect.height / 2
-    const distanceX = event.clientX - centerX
-    const distanceY = event.clientY - centerY
-    const maxOffset = Math.max(radius * 0.22, 12)
+    const el = ref.current
+    const rect = rectRef.current
+    if (!el || !rect) return
 
-    x.set(Math.max(-maxOffset, Math.min(maxOffset, distanceX * strength)))
-    y.set(Math.max(-maxOffset, Math.min(maxOffset, distanceY * strength)))
+    const dx = (event.clientX - (rect.left + rect.width / 2)) * strength
+    const dy = (event.clientY - (rect.top + rect.height / 2)) * strength
+    const clampedX = Math.max(-maxOffset, Math.min(maxOffset, dx))
+    const clampedY = Math.max(-maxOffset, Math.min(maxOffset, dy))
+
+    el.style.transition = 'transform 120ms ease-out'
+    el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0)`
   }
 
   const handleMouseLeave = () => {
-    x.set(0)
-    y.set(0)
+    rectRef.current = null
+    if (!ref.current) return
+    ref.current.style.transition = 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)'
+    ref.current.style.transform = 'translate3d(0, 0, 0)'
   }
 
   return (
-    <motion.div
+    <div
       ref={ref}
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{ x: springX, y: springY }}
       className={`inline-block ${className}`}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }

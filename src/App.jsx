@@ -30,7 +30,7 @@ export default function App() {
   const endTimerRef = useRef(null)
 
   const lenisRef = useLenis(!transition.active)
-  const { theme, toggleTheme, lightWave } = useTheme()
+  const { theme, toggleTheme } = useTheme()
 
   const scrollToPosition = useCallback(
     (target, immediate = false) => {
@@ -149,8 +149,8 @@ export default function App() {
         {/* Subtle custom cursor (desktop fine pointer only) */}
         <CustomCursor theme={theme} />
 
-        {/* Cinematic warm lamp light spread across the viewport */}
-        <LightSpreadOverlay wave={lightWave} />
+        {/* Cinematic GPU-composited lamp light spread */}
+        <LightSpreadOverlay />
 
         {/* Top hairline scroll progress & quiet counter */}
         <ScrollProgress />

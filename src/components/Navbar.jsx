@@ -66,9 +66,9 @@ export function Navbar({ onNavigateSection, onGoHome, isDetailView, theme, onTog
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.85, delay: 0.15, ease: EDITORIAL_EASE }}
-        className={`fixed top-0 left-0 right-0 z-[70] transition-all duration-500 ${
+        className={`fixed top-0 left-0 right-0 z-[70] transition-all duration-300 ${
           scrolled || isDetailView
-            ? 'bg-[#0B0B0C]/85 backdrop-blur-md border-b border-[#F4F2EE]/[0.08] py-3 md:py-4'
+            ? 'bg-[#0B0B0C]/92 md:backdrop-blur-sm border-b border-[#F4F2EE]/[0.08] py-3 md:py-4'
             : 'bg-transparent border-b border-transparent py-4 md:py-7'
         }`}
       >

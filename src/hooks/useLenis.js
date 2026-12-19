@@ -1,26 +1,29 @@
 import { useEffect, useRef } from 'react'
 import Lenis from 'lenis'
 
+/**
+ * Enables Lenis smooth wheel scrolling on fine-pointer desktop devices only.
+ * Touch devices use native OS hardware-accelerated momentum scrolling.
+ */
 export function useLenis(active = true) {
   const lenisRef = useRef(null)
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (typeof window === 'undefined' || !active) return undefined
 
-    if (prefersReduced || !active) {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches
+    if (prefersReduced || !isFinePointer) {
       return undefined
     }
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 0.95,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 1,
     })
 
     lenisRef.current = lenis

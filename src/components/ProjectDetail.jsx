@@ -286,7 +286,7 @@ export function ProjectDetail({ projectId, onBack, onSelectProject }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={() => setLightboxImage(null)}
-            className="fixed inset-0 z-[110] bg-[#0B0B0C]/95 backdrop-blur-md flex flex-col items-center justify-center p-6 md:p-12"
+            className="fixed inset-0 z-[110] bg-[#0B0B0C]/96 flex flex-col items-center justify-center p-6 md:p-12"
             role="dialog"
             aria-modal="true"
             aria-label="Image preview"

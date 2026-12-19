@@ -18,8 +18,16 @@ export function SelectedWork({ onSelectProject }) {
   const smoothY = useSpring(pointerY, { stiffness: 180, damping: 24, mass: 0.45 })
 
   const handleMouseMove = (event) => {
+    if (!hoveredProject) return
     pointerX.set(event.clientX)
     pointerY.set(event.clientY)
+  }
+
+  const handleHoverStart = (project, event) => {
+    if (!window.matchMedia('(pointer: fine)').matches) return
+    pointerX.set(event.clientX)
+    pointerY.set(event.clientY)
+    setHoveredProject(project)
   }
 
   const handleOpenProject = (projectId) => {
@@ -131,7 +139,7 @@ export function SelectedWork({ onSelectProject }) {
                     <button
                       type="button"
                       onClick={() => handleOpenProject(project.id)}
-                      onMouseEnter={() => setHoveredProject(project)}
+                      onMouseEnter={(e) => handleHoverStart(project, e)}
                       onMouseLeave={() => setHoveredProject(null)}
                       data-cursor="project"
                       data-cursor-label="VIEW PROJECT ↗"
@@ -202,7 +210,7 @@ export function SelectedWork({ onSelectProject }) {
                 key={`index-${project.id}`}
                 type="button"
                 onClick={() => handleOpenProject(project.id)}
-                onMouseEnter={() => setHoveredProject(project)}
+                onMouseEnter={(e) => handleHoverStart(project, e)}
                 onMouseLeave={() => setHoveredProject(null)}
                 data-cursor="project"
                 data-cursor-label="VIEW PROJECT ↗"

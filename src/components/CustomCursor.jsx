@@ -48,7 +48,8 @@ export function CustomCursor({ theme = 'dark' }) {
   useEffect(() => {
     if (!enabled) return undefined
 
-    const updateTransforms = () => {
+    // On-demand rAF loop: stops automatically when ring catches up (0% idle CPU)
+    const step = () => {
       const dot = dotRef.current
       const ring = ringRef.current
       const target = targetRef.current
@@ -58,16 +59,31 @@ export function CustomCursor({ theme = 'dark' }) {
         dot.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) translate(-50%, -50%)`
       }
 
-      // Smooth exponential damping for a natural, jitter-free trailing ring
-      const ease = 0.14
-      current.x += (target.x - current.x) * ease
-      current.y += (target.y - current.y) * ease
+      const dx = target.x - current.x
+      const dy = target.y - current.y
+      current.x += dx * 0.16
+      current.y += dy * 0.16
 
       if (ring) {
-        ring.style.transform = `translate3d(${current.x.toFixed(2)}px, ${current.y.toFixed(2)}px, 0) translate(-50%, -50%)`
+        ring.style.transform = `translate3d(${current.x.toFixed(1)}px, ${current.y.toFixed(1)}px, 0) translate(-50%, -50%)`
       }
 
-      rafRef.current = window.requestAnimationFrame(updateTransforms)
+      if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
+        rafRef.current = window.requestAnimationFrame(step)
+      } else {
+        current.x = target.x
+        current.y = target.y
+        if (ring) {
+          ring.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) translate(-50%, -50%)`
+        }
+        rafRef.current = 0
+      }
+    }
+
+    const scheduleStep = () => {
+      if (!rafRef.current) {
+        rafRef.current = window.requestAnimationFrame(step)
+      }
     }
 
     const handleMouseMove = (event) => {
@@ -76,7 +92,6 @@ export function CustomCursor({ theme = 'dark' }) {
       targetRef.current.x = nextX
       targetRef.current.y = nextY
 
-      // Seed ring position on first move so there is never an initial jump
       if (!initializedRef.current) {
         ringPosRef.current.x = nextX
         ringPosRef.current.y = nextY
@@ -87,6 +102,8 @@ export function CustomCursor({ theme = 'dark' }) {
         visibleRef.current = true
         setVisible(true)
       }
+
+      scheduleStep()
     }
 
     const handleMouseOver = (event) => {
@@ -127,7 +144,6 @@ export function CustomCursor({ theme = 'dark' }) {
       setVisible(false)
     }
 
-    rafRef.current = window.requestAnimationFrame(updateTransforms)
     window.addEventListener('mousemove', handleMouseMove, { passive: true })
     document.addEventListener('mouseover', handleMouseOver, { passive: true })
     document.addEventListener('mouseleave', handleMouseLeave)
@@ -135,7 +151,10 @@ export function CustomCursor({ theme = 'dark' }) {
     window.addEventListener('blur', handleBlur)
 
     return () => {
-      window.cancelAnimationFrame(rafRef.current)
+      if (rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current)
+        rafRef.current = 0
+      }
       window.removeEventListener('mousemove', handleMouseMove)
       document.removeEventListener('mouseover', handleMouseOver)
       document.removeEventListener('mouseleave', handleMouseLeave)
@@ -165,8 +184,8 @@ export function CustomCursor({ theme = 'dark' }) {
 
   const ringBg = isProject
     ? isLight
-      ? 'rgba(245, 242, 236, 0.82)'
-      : 'rgba(11, 11, 12, 0.72)'
+      ? 'rgba(245, 242, 236, 0.92)'
+      : 'rgba(11, 11, 12, 0.86)'
     : isPointer
       ? isLight
         ? 'rgba(20, 20, 22, 0.05)'
@@ -177,7 +196,6 @@ export function CustomCursor({ theme = 'dark' }) {
 
   return (
     <>
-      {/* Outer trailing circle */}
       <div
         ref={ringRef}
         aria-hidden="true"
@@ -188,9 +206,6 @@ export function CustomCursor({ theme = 'dark' }) {
           opacity: visible ? 1 : 0,
           border: `1px solid ${ringBorder}`,
           backgroundColor: ringBg,
-          backdropFilter: isProject ? 'blur(6px)' : 'none',
-          WebkitBackdropFilter: isProject ? 'blur(6px)' : 'none',
-          willChange: 'transform, width, height, opacity',
         }}
       >
         <span
@@ -200,14 +215,13 @@ export function CustomCursor({ theme = 'dark' }) {
             fontSize: '9px',
             maxWidth: '80px',
             opacity: isProject ? 1 : 0,
-            transform: isProject ? 'scale(1) translateY(0)' : 'scale(0.82) translateY(3px)',
+            transform: isProject ? 'scale(1) translateY(0)' : 'scale(0.84) translateY(3px)',
           }}
         >
           {projectLabel}
         </span>
       </div>
 
-      {/* Inner precision dot — follows pointer immediately */}
       <div
         ref={dotRef}
         aria-hidden="true"
@@ -217,7 +231,6 @@ export function CustomCursor({ theme = 'dark' }) {
           height: '6px',
           backgroundColor: inkColor,
           opacity: visible && !isProject ? 1 : 0,
-          willChange: 'transform, opacity',
         }}
       />
     </>

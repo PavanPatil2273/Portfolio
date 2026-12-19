@@ -17,7 +17,7 @@ const EDITORIAL_EASE = [0.16, 1, 0.3, 1]
 function BrowserChrome({ title, badge, children, className = '' }) {
   return (
     <div
-      className={`w-full overflow-hidden rounded-[10px] bg-[#121214]/95 border border-[#F4F2EE]/15 shadow-[0_24px_70px_rgba(0,0,0,0.65)] backdrop-blur-md ${className}`}
+      className={`w-full overflow-hidden rounded-[10px] bg-[#121214]/96 border border-[#F4F2EE]/15 shadow-[0_20px_54px_rgba(0,0,0,0.58)] ${className}`}
     >
       {/* Minimal browser title bar */}
       <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 border-b border-[#F4F2EE]/[0.08] bg-[#18181B]/95">
