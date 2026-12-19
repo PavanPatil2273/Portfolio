@@ -27,15 +27,36 @@ html {
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
+  overflow-x: hidden;
   overflow-x: clip;
   scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 242, 238, 0.2) var(--bg);
 }
 
 body {
   background-color: var(--bg);
   color: var(--ink);
+  overflow-x: hidden;
   overflow-x: clip;
   min-height: 100vh;
+  min-height: 100svh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3,
+p {
+  overflow-wrap: break-word;
 }
 
 /* Custom cursor enabled only on devices with fine pointer */
@@ -147,6 +168,7 @@ html[data-theme="light"] {
   --muted: #5c574f;
   --accent: #d9482b;
   --line: rgba(20, 20, 22, 0.12);
+  scrollbar-color: rgba(20, 20, 22, 0.24) #f5f2ec;
 }
 
 html[data-theme="light"] body {
@@ -171,13 +193,15 @@ html[data-theme="light"] [class*="bg-[#0B0B0C]"]:not(.keep-dark):not(.keep-dark 
   background-color: #f5f2ec;
 }
 
+html[data-theme="light"] [class*="bg-[#0B0B0C]/92"]:not(.keep-dark):not(.keep-dark *),
 html[data-theme="light"] [class*="bg-[#0B0B0C]/85"]:not(.keep-dark):not(.keep-dark *),
 html[data-theme="light"] [class*="bg-[#0B0B0C]/80"]:not(.keep-dark):not(.keep-dark *) {
-  background-color: rgba(245, 242, 236, 0.88);
+  background-color: rgba(245, 242, 236, 0.92);
 }
 
+html[data-theme="light"] [class*="bg-[#0B0B0C]/96"]:not(.keep-dark):not(.keep-dark *),
 html[data-theme="light"] [class*="bg-[#0B0B0C]/95"]:not(.keep-dark):not(.keep-dark *) {
-  background-color: rgba(245, 242, 236, 0.96);
+  background-color: rgba(245, 242, 236, 0.97);
 }
 
 html[data-theme="light"] [class*="bg-[#141416]"]:not(.keep-dark):not(.keep-dark *) {
@@ -185,20 +209,34 @@ html[data-theme="light"] [class*="bg-[#141416]"]:not(.keep-dark):not(.keep-dark 
 }
 
 /* Inverted primary CTA pills (dark button with warm-white text in light mode) */
+html[data-theme="light"] .cta-primary,
 html[data-theme="light"] .bg-\[\#F4F2EE\]:not(.keep-dark):not(.keep-dark *) {
-  background-color: #141416;
+  background-color: #141416 !important;
+  color: #f5f2ec !important;
 }
 
+html[data-theme="light"] .cta-primary *,
+html[data-theme="light"] .bg-\[\#F4F2EE\]:not(.keep-dark):not(.keep-dark *) * {
+  color: #f5f2ec !important;
+}
+
+html[data-theme="light"] .cta-primary:hover,
 html[data-theme="light"] .bg-\[\#F4F2EE\]:not(.keep-dark):not(.keep-dark *):hover {
-  background-color: #e45235;
+  background-color: #e45235 !important;
+  color: #f4f2ee !important;
+}
+
+html[data-theme="light"] .cta-primary:hover *,
+html[data-theme="light"] .bg-\[\#F4F2EE\]:not(.keep-dark):not(.keep-dark *):hover * {
+  color: #f4f2ee !important;
 }
 
 html[data-theme="light"] .text-\[\#0B0B0C\]:not(.keep-dark):not(.keep-dark *) {
   color: #f5f2ec;
 }
 
-/* Text inversion (excluding .keep-dark frames & vermilion accent buttons) */
-html[data-theme="light"] [class*="text-[#F4F2EE]"]:not(.keep-dark):not(.keep-dark *):not(.bg-\[\#E45235\]):not(.bg-\[\#E45235\] *):not(.hover\:bg-\[\#E45235\]:hover):not(.hover\:bg-\[\#E45235\]:hover *) {
+/* Text inversion (excluding .keep-dark frames, .cta-primary & vermilion accent buttons) */
+html[data-theme="light"] [class*="text-[#F4F2EE]"]:not(.keep-dark):not(.keep-dark *):not(.cta-primary):not(.cta-primary *):not(.bg-\[\#E45235\]):not(.bg-\[\#E45235\] *):not(.hover\:bg-\[\#E45235\]:hover):not(.hover\:bg-\[\#E45235\]:hover *) {
   color: #141416;
 }
 
@@ -419,6 +457,14 @@ html[data-theme="light"] .theme-toggle-btn:hover {
   background-color: rgba(240, 185, 95, 0.14);
 }
 
+/* Fix mobile menu drawer safe-area insets on notched iOS devices */
+.mobile-drawer-safe {
+  padding-top: max(6.5rem, calc(env(safe-area-inset-top) + 5rem));
+  padding-bottom: max(2.5rem, calc(env(safe-area-inset-bottom) + 1.25rem));
+  padding-left: max(1.5rem, env(safe-area-inset-left));
+  padding-right: max(1.5rem, env(safe-area-inset-right));
+}
+
 /* Gentle CSS-only bulb halo (zero blur filters, zero continuous JS frames) */
 .lamp-bulb-halo {
   background: radial-gradient(
@@ -591,5 +637,12 @@ html[data-lamp-wave="off"] .lamp-ignition-bloom {
   }
   .lamp-bulb-halo-on {
     animation: none !important;
+  }
+}
+
+/* Fix Firefox / legacy Safari fallback when View Transitions API is unavailable */
+@supports not (selector(::view-transition-new(root))) {
+  html.theme-transitioning body {
+    transition: background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1), color 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
 }

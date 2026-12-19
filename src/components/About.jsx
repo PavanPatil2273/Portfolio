@@ -80,7 +80,7 @@ export function About() {
               parallax={true}
               priority
             >
-              <div className="keep-dark pointer-events-none absolute inset-x-4 bottom-4 flex items-end justify-between rounded-sm bg-[#0B0B0C]/86 border border-[#F4F2EE]/15 px-4 py-3">
+              <div className="keep-dark pointer-events-none absolute inset-x-4 bottom-4 flex items-end justify-between rounded-sm bg-[#0B0B0C]/86 border border-[#F4F2EE]/15 px-4 py-3 z-10">
                 <div className="flex flex-col gap-0.5">
                   <span className="text-[9px] uppercase tracking-[0.22em] text-[#E45235]">
                     Studio Study

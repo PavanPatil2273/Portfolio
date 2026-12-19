@@ -28,7 +28,7 @@ export function RevealImage({
     offset: ['start end', 'end start'],
   })
 
-  const y = useTransform(scrollYProgress, [0, 1], ['-5%', '5%'])
+  const y = useTransform(scrollYProgress, [0, 1], ['-4%', '4%'])
   const shouldShow = priority || isInView
 
   return (
@@ -43,7 +43,7 @@ export function RevealImage({
         initial={{ clipPath: priority ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)' }}
         animate={{ clipPath: shouldShow ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)' }}
         transition={{
-          duration: 0.95,
+          duration: 0.9,
           delay,
           ease: EDITORIAL_EASE,
         }}
@@ -51,14 +51,14 @@ export function RevealImage({
       >
         <motion.div
           style={parallax ? { y } : undefined}
-          initial={{ scale: priority ? 1.03 : 1.12 }}
-          animate={{ scale: shouldShow ? 1.02 : 1.12 }}
+          initial={{ scale: priority ? 1.02 : 1.1 }}
+          animate={{ scale: shouldShow ? 1.02 : 1.1 }}
           transition={{
-            duration: 1.15,
+            duration: 1.05,
             delay,
             ease: EDITORIAL_EASE,
           }}
-          className="w-full h-[116%] -mt-[8%] will-change-transform"
+          className="absolute inset-x-0 -top-[10%] h-[120%] w-full will-change-transform"
         >
           <img
             src={src}

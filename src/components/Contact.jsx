@@ -43,7 +43,7 @@ export function Contact({ onBackToTop }) {
   return (
     <footer
       id="contact"
-      className="relative pt-20 sm:pt-28 md:pt-40 pb-10 border-t border-[#F4F2EE]/[0.08] overflow-x-clip"
+      className="relative pt-20 sm:pt-28 md:pt-40 pb-[max(2.5rem,env(safe-area-inset-bottom))] border-t border-[#F4F2EE]/[0.08] overflow-x-clip"
     >
       {/* Subtle closing warm accent glow */}
       <div
@@ -88,7 +88,7 @@ export function Contact({ onBackToTop }) {
               <Magnetic strength={0.22}>
                 <a
                   href={`mailto:${profile.email}`}
-                  className="group inline-flex min-h-[48px] items-center gap-2.5 sm:gap-3 rounded-full bg-[#F4F2EE] px-5 sm:px-7 py-3.5 text-[12px] sm:text-[13px] font-medium tracking-[0.03em] text-[#0B0B0C] transition-colors duration-300 hover:bg-[#E45235] hover:text-[#F4F2EE] break-all sm:break-normal"
+                  className="cta-primary group inline-flex min-h-[48px] items-center gap-2.5 sm:gap-3 rounded-full bg-[#F4F2EE] px-5 sm:px-7 py-3.5 text-[12px] sm:text-[13px] font-medium tracking-[0.03em] text-[#0B0B0C] transition-colors duration-300 hover:bg-[#E45235] hover:text-[#F4F2EE] break-all sm:break-normal"
                 >
                   <span>{profile.email}</span>
                   <ArrowUpRight

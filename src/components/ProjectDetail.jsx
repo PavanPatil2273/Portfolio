@@ -95,7 +95,7 @@ export function ProjectDetail({ projectId, onBack, onSelectProject }) {
                   href={project.links.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F4F2EE] px-6 py-3 text-[11px] uppercase tracking-[0.18em] font-medium text-[#0B0B0C] transition-colors hover:bg-[#E45235] hover:text-[#F4F2EE]"
+                  className="cta-primary group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F4F2EE] px-6 py-3 text-[11px] uppercase tracking-[0.18em] font-medium text-[#0B0B0C] transition-colors hover:bg-[#E45235] hover:text-[#F4F2EE]"
                 >
                   <span>View on GitHub</span>
                   <ArrowUpRight size={14} strokeWidth={1.8} />
