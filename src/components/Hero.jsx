@@ -71,47 +71,63 @@ export function Hero({ onExplore }) {
         </motion.div>
       </div>
 
-      {/* Center oversized editorial statement */}
+      {/* Center editorial introduction */}
       <motion.div
         style={{ y: titleY, opacity: contentOpacity }}
-        className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-6 md:px-12 my-auto py-10 sm:py-14 md:py-16 will-change-transform"
+        className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-6 md:px-12 my-auto py-8 sm:py-12 md:py-14 will-change-transform"
       >
-        <div className="flex flex-col gap-5 sm:gap-6 md:gap-9">
+        <div className="flex flex-col gap-5 sm:gap-6 md:gap-7">
           <RevealText
             as="h1"
             mode="load"
             delay={0.08}
             stagger={0.06}
-            duration={0.72}
+            duration={0.7}
             text="PAVAN PATIL"
-            className="text-[clamp(2.95rem,12.2vw,12.2rem)] font-semibold uppercase tracking-[-0.045em] leading-[0.88] text-[#F4F2EE]"
+            className="text-[clamp(2.45rem,8.2vw,7.4rem)] font-semibold uppercase tracking-[-0.04em] leading-[0.92] text-[#F4F2EE]"
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-end pt-1 sm:pt-2 md:pt-4">
-            <div className="lg:col-span-8 lg:col-start-2">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end pt-1">
+            <div className="lg:col-span-7 flex flex-col gap-4">
               <RevealText
                 as="p"
                 mode="load"
-                delay={0.28}
-                stagger={0.04}
-                duration={0.7}
+                delay={0.26}
+                stagger={0.038}
+                duration={0.68}
                 text={profile.tagline}
-                emphasisWords={['full-stack', 'practical', 'AI', 'systems']}
+                emphasisWords={['curious', 'ideas', 'useful', 'AI']}
                 emphasisClassName="font-display-serif italic font-normal text-[#F4F2EE] text-[1.12em] tracking-[-0.01em]"
-                className="text-[clamp(1.42rem,3.6vw,3.35rem)] font-light leading-[1.16] tracking-[-0.025em] text-[#F4F2EE]/88 max-w-[20ch]"
+                className="text-[clamp(1.18rem,2.35vw,2.05rem)] font-light leading-[1.28] tracking-[-0.02em] text-[#F4F2EE]/90 max-w-[28ch]"
               />
+
+              <motion.p
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.52, ease: EDITORIAL_EASE }}
+                className="text-[14px] sm:text-[15px] leading-[1.7] text-[#8E8A82] max-w-[46ch]"
+              >
+                {profile.heroNote}
+              </motion.p>
             </div>
 
+            {/* Minimal, personal 3-item detail strip (grounded in real GitHub profile) */}
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.55, ease: EDITORIAL_EASE }}
-              className="lg:col-span-3 flex lg:justify-end"
+              transition={{ duration: 0.65, delay: 0.62, ease: EDITORIAL_EASE }}
+              className="lg:col-span-5 flex flex-wrap lg:flex-nowrap lg:justify-end items-start gap-x-8 gap-y-4 pt-3 lg:pt-0 lg:border-l lg:border-[#F4F2EE]/[0.1] lg:pl-8"
             >
-              <span className="inline-block w-10 h-[1px] bg-[#E45235] lg:hidden mt-1" />
-              <p className="hidden lg:block text-[12px] leading-[1.68] text-[#8E8A82] max-w-[28ch] text-right">
-                Full-stack web apps, Python backends, and applied AI — built on GitHub.
-              </p>
+              {profile.heroHighlights.map((item) => (
+                <div key={item.label} className="flex flex-col gap-1">
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-[#8E8A82]">
+                    {item.label}
+                  </span>
+                  <span className="text-[13px] font-medium text-[#F4F2EE]/88 whitespace-nowrap tabular-nums">
+                    {item.value}
+                  </span>
+                </div>
+              ))}
             </motion.div>
           </div>
         </div>

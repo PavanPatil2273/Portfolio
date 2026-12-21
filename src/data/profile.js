@@ -3,7 +3,14 @@ export const profile = {
   monogram: 'PP',
   role: 'Software Developer',
   focus: 'Full-Stack & AI Engineering',
-  tagline: 'I build full-stack web apps and practical AI systems.',
+  tagline: 'I turn curious ideas into clean web apps and useful AI.',
+  heroNote:
+    'Shipping full-stack builds with React, Python, and RAG — from localhost to live.',
+  heroHighlights: [
+    { label: 'Home', value: '127.0.0.1' },
+    { label: 'Building', value: 'Web & Applied AI' },
+    { label: 'Daily Habit', value: 'C++ DSA' },
+  ],
   location: 'Solapur, India',
   timezone: 'Asia/Kolkata',
   availability: 'Open to internships, roles & collaborations',

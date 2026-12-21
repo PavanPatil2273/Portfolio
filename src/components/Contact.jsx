@@ -4,6 +4,7 @@ import { ArrowUp, ArrowUpRight, Check, Copy, Github, Linkedin } from 'lucide-rea
 import { profile } from '../data/profile'
 import { RevealText } from './RevealText'
 import { Magnetic } from './Magnetic'
+import { VisitorCounter } from './VisitorCounter'
 
 const EDITORIAL_EASE = [0.16, 1, 0.3, 1]
 
@@ -156,7 +157,11 @@ export function Contact({ onBackToTop }) {
           transition={{ duration: 0.8, ease: EDITORIAL_EASE }}
           className="mt-14 sm:mt-20 md:mt-24 pt-6 border-t border-[#F4F2EE]/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] uppercase tracking-[0.18em] text-[#8E8A82]"
         >
-          <span>© {new Date().getFullYear()} {profile.name}</span>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+            <span>© {new Date().getFullYear()} {profile.name}</span>
+            <span aria-hidden="true" className="hidden sm:inline-block h-3 w-[1px] bg-[#F4F2EE]/15" />
+            <VisitorCounter />
+          </div>
 
           <div className="flex flex-wrap items-center gap-3 sm:gap-5">
             <a

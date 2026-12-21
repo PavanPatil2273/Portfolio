@@ -14,33 +14,62 @@ import { About } from './components/About'
 import { Expertise } from './components/Expertise'
 import { Contact } from './components/Contact'
 import { ProjectDetail } from './components/ProjectDetail'
+import { NotFound } from './components/NotFound'
 
-function getProjectIdFromHash() {
-  if (typeof window === 'undefined') return null
-  const match = window.location.hash.match(/^#\/work\/([a-z0-9-]+)$/i)
-  if (!match) return null
-  const exists = projects.some((p) => p.id === match[1])
-  return exists ? match[1] : null
+const VALID_SECTION_HASHES = new Set(['', '#', '#/', '#hero', '#work', '#about', '#expertise', '#contact'])
+
+function parseRoute() {
+  if (typeof window === 'undefined') {
+    return { view: 'home', projectId: null }
+  }
+
+  const rawPath = window.location.pathname || '/'
+  const normalizedPath = rawPath.replace(/\/+$/, '') || '/'
+  const hash = window.location.hash || ''
+
+  // Any non-root pathname (e.g. /invalid-page) renders the creative 404 page
+  if (normalizedPath !== '/' && normalizedPath !== '/index.html') {
+    return { view: 'not-found', projectId: null }
+  }
+
+  // Valid project detail hash route: #/work/<id>
+  const projectMatch = hash.match(/^#\/work\/([a-z0-9-]+)$/i)
+  if (projectMatch) {
+    const exists = projects.some((p) => p.id === projectMatch[1])
+    if (exists) {
+      return { view: 'project', projectId: projectMatch[1] }
+    }
+    return { view: 'not-found', projectId: null }
+  }
+
+  // Valid home/section hash
+  if (VALID_SECTION_HASHES.has(hash.toLowerCase())) {
+    return { view: 'home', projectId: null }
+  }
+
+  // Any unknown hash route (e.g. #/lost) renders the creative 404 page
+  return { view: 'not-found', projectId: null }
 }
 
 export default function App() {
-  const [activeProjectId, setActiveProjectId] = useState(() => getProjectIdFromHash())
+  const [route, setRoute] = useState(() => parseRoute())
   const [transition, setTransition] = useState({ active: false, label: '' })
   const pendingTimerRef = useRef(null)
   const endTimerRef = useRef(null)
 
   const lenisRef = useLenis(!transition.active)
   const { theme, toggleTheme } = useTheme()
+  const isHome = route.view === 'home'
 
   const scrollToPosition = useCallback(
     (target, immediate = false) => {
       if (lenisRef.current) {
         if (typeof target === 'number') {
-          lenisRef.current.scrollTo(target, { immediate, duration: immediate ? 0 : 1.15 })
+          lenisRef.current.scrollTo(target, { immediate, duration: immediate ? 0 : 1.0 })
         } else {
           const el = document.querySelector(target)
           if (el) {
-            lenisRef.current.scrollTo(el, { offset: -24, immediate, duration: immediate ? 0 : 1.15 })
+            lenisRef.current.scrollTo(el, { offset: -24, immediate, duration: immediate ? 0 : 1.0 })
           }
         }
       } else if (typeof target === 'number') {
@@ -54,21 +83,21 @@ export default function App() {
   )
 
   const runViewTransition = useCallback(
-    (nextProjectId, label, afterSection = null) => {
+    (nextRoute, label, afterSection = null) => {
       if (pendingTimerRef.current) window.clearTimeout(pendingTimerRef.current)
       if (endTimerRef.current) window.clearTimeout(endTimerRef.current)
 
       setTransition({ active: true, label })
 
       pendingTimerRef.current = window.setTimeout(() => {
-        setActiveProjectId(nextProjectId)
+        setRoute(nextRoute)
 
-        if (nextProjectId) {
-          window.history.pushState(null, '', `#/work/${nextProjectId}`)
+        if (nextRoute.view === 'project' && nextRoute.projectId) {
+          window.history.pushState(null, '', `/#/work/${nextRoute.projectId}`)
         } else if (afterSection) {
-          window.history.pushState(null, '', afterSection)
+          window.history.pushState(null, '', `/${afterSection}`)
         } else {
-          window.history.pushState(null, '', '#')
+          window.history.pushState(null, '', '/')
         }
 
         window.scrollTo(0, 0)
@@ -78,7 +107,7 @@ export default function App() {
 
         endTimerRef.current = window.setTimeout(() => {
           setTransition({ active: false, label: '' })
-          if (!nextProjectId && afterSection) {
+          if (nextRoute.view === 'home' && afterSection) {
             window.setTimeout(() => {
               scrollToPosition(afterSection, false)
             }, 140)
@@ -90,15 +119,15 @@ export default function App() {
   )
 
   useEffect(() => {
-    const handleHashChange = () => {
-      setActiveProjectId(getProjectIdFromHash())
+    const syncRoute = () => {
+      setRoute(parseRoute())
       window.scrollTo(0, 0)
     }
-    window.addEventListener('hashchange', handleHashChange)
-    window.addEventListener('popstate', handleHashChange)
+    window.addEventListener('hashchange', syncRoute)
+    window.addEventListener('popstate', syncRoute)
     return () => {
-      window.removeEventListener('hashchange', handleHashChange)
-      window.removeEventListener('popstate', handleHashChange)
+      window.removeEventListener('hashchange', syncRoute)
+      window.removeEventListener('popstate', syncRoute)
       if (pendingTimerRef.current) window.clearTimeout(pendingTimerRef.current)
       if (endTimerRef.current) window.clearTimeout(endTimerRef.current)
     }
@@ -107,29 +136,32 @@ export default function App() {
   const handleSelectProject = useCallback(
     (projectId) => {
       const target = projects.find((p) => p.id === projectId)
-      runViewTransition(projectId, target ? target.title : 'Case Study')
+      runViewTransition(
+        { view: 'project', projectId },
+        target ? target.title : 'Case Study',
+      )
     },
     [runViewTransition],
   )
 
   const handleBackToWork = useCallback(() => {
-    runViewTransition(null, 'Selected Work', '#work')
+    runViewTransition({ view: 'home', projectId: null }, 'Selected Work', '#work')
   }, [runViewTransition])
 
   const handleGoHome = useCallback(() => {
-    if (activeProjectId) {
-      runViewTransition(null, 'Pavan Patil')
+    if (!isHome) {
+      runViewTransition({ view: 'home', projectId: null }, 'Pavan Patil')
     } else {
       scrollToPosition(0, false)
     }
-  }, [activeProjectId, runViewTransition, scrollToPosition])
+  }, [isHome, runViewTransition, scrollToPosition])
 
   const handleNavigateSection = useCallback(
     (href) => {
-      if (activeProjectId) {
+      if (!isHome) {
         const sectionLabel = href.replace('#', '')
         runViewTransition(
-          null,
+          { view: 'home', projectId: null },
           sectionLabel.charAt(0).toUpperCase() + sectionLabel.slice(1),
           href,
         )
@@ -137,7 +169,7 @@ export default function App() {
         scrollToPosition(href, false)
       }
     },
-    [activeProjectId, runViewTransition, scrollToPosition],
+    [isHome, runViewTransition, scrollToPosition],
   )
 
   return (
@@ -162,7 +194,7 @@ export default function App() {
         <Navbar
           onNavigateSection={handleNavigateSection}
           onGoHome={handleGoHome}
-          isDetailView={Boolean(activeProjectId)}
+          isDetailView={!isHome}
           theme={theme}
           onToggleTheme={toggleTheme}
         />
@@ -170,13 +202,15 @@ export default function App() {
         {/* Active view */}
         <main>
           <AnimatePresence mode="wait">
-            {activeProjectId ? (
+            {route.view === 'project' && route.projectId ? (
               <ProjectDetail
-                key={activeProjectId}
-                projectId={activeProjectId}
+                key={route.projectId}
+                projectId={route.projectId}
                 onBack={handleBackToWork}
                 onSelectProject={handleSelectProject}
               />
+            ) : route.view === 'not-found' ? (
+              <NotFound key="not-found-view" onGoHome={handleGoHome} />
             ) : (
               <div key="home-view">
                 <Hero onExplore={() => scrollToPosition('#work', false)} />
