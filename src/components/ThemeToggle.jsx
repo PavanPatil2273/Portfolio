@@ -1,12 +1,51 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Lightbulb, LightbulbOff } from 'lucide-react'
+import { StickmanEasterEgg } from './StickmanEasterEgg'
 
 const MORPH_EASE = [0.16, 1, 0.3, 1]
 
 export function ThemeToggle({ theme, onToggle }) {
   const [hovered, setHovered] = useState(false)
+  const [activeRun, setActiveRun] = useState(null) // { id, mode: 'on' | 'off', rect }
+  const buttonRef = useRef(null)
+  const runIdRef = useRef(0)
+  const isBusyRef = useRef(false)
   const isOn = theme === 'light'
+
+  const handleClick = (event) => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (prefersReduced) {
+      onToggle(event)
+      return
+    }
+
+    // Prevent overlapping stickman animations while a sequence is active
+    if (isBusyRef.current) return
+
+    const nextMode = theme === 'dark' ? 'on' : 'off'
+    const rect = event.currentTarget.getBoundingClientRect()
+    runIdRef.current += 1
+    isBusyRef.current = true
+    setHovered(false)
+    setActiveRun({ id: runIdRef.current, mode: nextMode, rect })
+  }
+
+  const handleSwitchTheme = useCallback(() => {
+    if (buttonRef.current) {
+      onToggle({ currentTarget: buttonRef.current })
+    } else {
+      onToggle()
+    }
+  }, [onToggle])
+
+  const handleComplete = useCallback(() => {
+    setActiveRun(null)
+    isBusyRef.current = false
+  }, [])
 
   return (
     <div
@@ -15,15 +54,17 @@ export function ThemeToggle({ theme, onToggle }) {
       onMouseLeave={() => setHovered(false)}
     >
       <button
+        ref={buttonRef}
         type="button"
-        onClick={onToggle}
+        onClick={handleClick}
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
         aria-label={isOn ? 'Turn lamp off (switch to dark mode)' : 'Turn lamp on (switch to light mode)'}
         aria-pressed={isOn}
+        aria-busy={Boolean(activeRun)}
         className="theme-toggle-btn group relative flex h-10 w-10 md:h-8 md:w-8 items-center justify-center rounded-full transition-colors duration-300 hover:bg-[#F4F2EE]/10 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#E45235]"
       >
-        {/* Soft feathered warm halo — pure CSS radial gradient + opacity/transform (zero blur filter) */}
+        {/* Soft feathered warm halo — pure CSS radial gradient + opacity/transform */}
         <span
           aria-hidden="true"
           className={`lamp-bulb-halo pointer-events-none absolute -inset-1.5 rounded-full ${
@@ -60,7 +101,7 @@ export function ThemeToggle({ theme, onToggle }) {
 
       {/* Subtle hover tooltip */}
       <AnimatePresence>
-        {hovered && (
+        {hovered && !activeRun && (
           <motion.span
             role="tooltip"
             initial={{ opacity: 0, y: -4, scale: 0.96 }}
@@ -73,6 +114,17 @@ export function ThemeToggle({ theme, onToggle }) {
           </motion.span>
         )}
       </AnimatePresence>
+
+      {/* Repeatable stickman animation for EVERY ON/OFF lamp toggle */}
+      {activeRun && (
+        <StickmanEasterEgg
+          key={activeRun.id}
+          mode={activeRun.mode}
+          lampRect={activeRun.rect}
+          onSwitchTheme={handleSwitchTheme}
+          onComplete={handleComplete}
+        />
+      )}
     </div>
   )
 }

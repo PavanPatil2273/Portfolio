@@ -1,146 +1,163 @@
 import { useEffect, useRef, useState } from 'react'
+import { profile } from '../data/profile'
+import { loadUniqueVisitorStats } from '../utils/analytics'
 
-const COUNTER_KEY = 'pavan-patil-portfolio-visits'
-const SESSION_FLAG = 'pp-visit-counted-v1'
-const API_BASE = 'https://countapi.mileshilliard.com/api/v1'
+const FORMAT_INT = new Intl.NumberFormat('en-US')
 
-// Module-level guard prevents React StrictMode double-effects from double-counting
-let activeFetchPromise = null
-
-function formatVisitorCount(value) {
-  const padded = String(Math.max(0, Math.floor(value))).padStart(6, '0')
-  return padded.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+function formatStat(value, allowDecimal = false) {
+  if (!Number.isFinite(value) || value < 0) return '—'
+  if (!allowDecimal || Number.isInteger(value)) {
+    return FORMAT_INT.format(Math.round(value))
+  }
+  if (value > 0 && value < 0.1) {
+    return value.toFixed(2)
+  }
+  return value.toFixed(1)
 }
 
-async function fetchRealVisitorCount() {
-  if (activeFetchPromise) return activeFetchPromise
+function animateNumber(el, from, to, duration, allowDecimal, registerRaf) {
+  if (!el) return
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  let alreadyCounted = false
-  try {
-    alreadyCounted = window.sessionStorage.getItem(SESSION_FLAG) === '1'
-  } catch {
-    alreadyCounted = false
+  if (prefersReduced || from === to) {
+    el.textContent = formatStat(to, allowDecimal)
+    return
   }
 
-  const endpoint = alreadyCounted
-    ? `${API_BASE}/get/${COUNTER_KEY}`
-    : `${API_BASE}/hit/${COUNTER_KEY}`
+  const start = performance.now()
+  const step = (now) => {
+    const progress = Math.min(1, (now - start) / duration)
+    const eased = 1 - Math.pow(1 - progress, 3)
+    const current = from + (to - from) * eased
 
-  activeFetchPromise = (async () => {
-    const controller = new AbortController()
-    const timer = window.setTimeout(() => controller.abort(), 7000)
+    el.textContent = allowDecimal
+      ? formatStat(current, true)
+      : FORMAT_INT.format(Math.round(current))
 
-    try {
-      const response = await fetch(endpoint, {
-        method: 'GET',
-        signal: controller.signal,
-        cache: 'no-store',
-      })
-      if (!response.ok) throw new Error(`Counter API HTTP ${response.status}`)
-
-      const data = await response.json()
-      const parsed = Number(data?.value)
-      if (!Number.isFinite(parsed) || parsed < 0) {
-        throw new Error('Invalid counter payload')
-      }
-
-      if (!alreadyCounted) {
-        try {
-          window.sessionStorage.setItem(SESSION_FLAG, '1')
-        } catch {
-          // Ignore storage restrictions
-        }
-      }
-
-      return Math.floor(parsed)
-    } finally {
-      window.clearTimeout(timer)
+    if (progress < 1) {
+      registerRaf(window.requestAnimationFrame(step))
+    } else {
+      el.textContent = formatStat(to, allowDecimal)
     }
-  })()
+  }
 
-  return activeFetchPromise
+  registerRaf(window.requestAnimationFrame(step))
 }
 
 export function VisitorCounter() {
   const [status, setStatus] = useState('loading') // 'loading' | 'ready' | 'error'
-  const numberRef = useRef(null)
-  const rafRef = useRef(0)
+
+  const todayRef = useRef(null)
+  const monthRef = useRef(null)
+  const avgRef = useRef(null)
+  const lastValuesRef = useRef({ today: 0, month: 0, avg: 0 })
+  const lastFetchTimeRef = useRef(0)
+  const rafIdsRef = useRef([])
 
   useEffect(() => {
     let cancelled = false
 
-    fetchRealVisitorCount()
-      .then((targetCount) => {
-        if (cancelled) return
-        setStatus('ready')
+    const clearRafs = () => {
+      rafIdsRef.current.forEach((id) => window.cancelAnimationFrame(id))
+      rafIdsRef.current = []
+    }
 
-        const prefersReduced =
-          typeof window !== 'undefined' &&
-          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const applyStats = (data) => {
+      if (cancelled) return
+      clearRafs()
+      setStatus('ready')
 
-        if (prefersReduced || targetCount === 0) {
-          if (numberRef.current) {
-            numberRef.current.textContent = formatVisitorCount(targetCount)
-          }
-          return
-        }
+      const prev = lastValuesRef.current
+      const registerRaf = (id) => rafIdsRef.current.push(id)
 
-        const duration = 1100
-        const start = performance.now()
+      animateNumber(todayRef.current, prev.today, data.today, 850, false, registerRaf)
+      animateNumber(monthRef.current, prev.month, data.month, 950, false, registerRaf)
+      animateNumber(avgRef.current, prev.avg, data.dailyAverage, 1000, true, registerRaf)
 
-        const tick = (now) => {
-          if (cancelled) return
-          const progress = Math.min(1, (now - start) / duration)
-          // Smooth cubic ease-out
-          const eased = 1 - Math.pow(1 - progress, 3)
-          const current = Math.round(eased * targetCount)
+      lastValuesRef.current = {
+        today: data.today,
+        month: data.month,
+        avg: data.dailyAverage,
+      }
+      lastFetchTimeRef.current = Date.now()
+    }
 
-          if (numberRef.current) {
-            numberRef.current.textContent = formatVisitorCount(current)
-          }
-
-          if (progress < 1) {
-            rafRef.current = window.requestAnimationFrame(tick)
-          }
-        }
-
-        rafRef.current = window.requestAnimationFrame(tick)
-      })
+    loadUniqueVisitorStats(profile.timezone)
+      .then(applyStats)
       .catch(() => {
-        if (cancelled) return
-        setStatus('error')
+        if (!cancelled) setStatus('error')
       })
+
+    // Refresh silently when returning to tab after 60s (never double-counts same visitor/day)
+    const handleVisibility = () => {
+      if (document.visibilityState !== 'visible') return
+      if (Date.now() - lastFetchTimeRef.current < 60_000) return
+
+      loadUniqueVisitorStats(profile.timezone, { allowRefresh: true })
+        .then(applyStats)
+        .catch(() => {})
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility)
 
     return () => {
       cancelled = true
-      if (rafRef.current) window.cancelAnimationFrame(rafRef.current)
+      clearRafs()
+      document.removeEventListener('visibilitychange', handleVisibility)
     }
   }, [])
 
+  const isError = status === 'error'
+  const isLoading = status === 'loading'
+
+  const items = [
+    { key: 'today', label: 'Today', ref: todayRef, liveDot: true },
+    { key: 'month', label: 'This Month', ref: monthRef, liveDot: false },
+    { key: 'avg', label: 'Daily Average', ref: avgRef, liveDot: false },
+  ]
+
   return (
     <div
-      aria-label={
-        status === 'error'
-          ? 'Visitor count unavailable'
-          : 'Total portfolio visitors'
-      }
-      className="visitor-counter inline-flex items-center gap-2.5 text-[11px] uppercase tracking-[0.18em] text-[#8E8A82]"
+      aria-label={isError ? 'Visitor analytics unavailable' : 'Unique visitor analytics'}
+      className="visitor-counter flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8"
     >
-      {/* Subtle animated glowing dot */}
-      <span className="visitor-dot-wrap" aria-hidden="true">
-        <span className="visitor-dot-glow" />
-        <span className="visitor-dot-core" />
-      </span>
+      {items.map((item, idx) => (
+        <div key={item.key} className="flex items-center gap-4 sm:gap-8">
+          <div className="flex items-baseline gap-2.5">
+            {item.liveDot ? (
+              <span className="visitor-dot-wrap self-center" aria-hidden="true">
+                <span className="visitor-dot-glow" />
+                <span className="visitor-dot-core" />
+              </span>
+            ) : (
+              <span aria-hidden="true" className="w-[10px] shrink-0 sm:hidden" />
+            )}
+            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#8E8A82]">
+              {item.label}
+            </span>
+            <span
+              className={`tabular-nums text-[15px] sm:text-[16px] font-medium tracking-[-0.01em] transition-opacity duration-300 ${
+                isLoading ? 'text-[#F4F2EE]/35' : 'text-[#F4F2EE]/92'
+              }`}
+            >
+              {isError ? (
+                '—'
+              ) : (
+                <span ref={item.ref}>0</span>
+              )}
+            </span>
+          </div>
 
-      <span className="tabular-nums font-medium text-[#F4F2EE]/88">
-        {status === 'error' ? (
-          '------'
-        ) : (
-          <span ref={numberRef}>000,000</span>
-        )}
-      </span>
-
-      <span>Visitors</span>
+          {idx < items.length - 1 && (
+            <span
+              aria-hidden="true"
+              className="hidden sm:inline-block h-3.5 w-[1px] bg-[#F4F2EE]/15"
+            />
+          )}
+        </div>
+      ))}
     </div>
   )
 }

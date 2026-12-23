@@ -259,6 +259,10 @@ html[data-theme="light"] .text-\[\#F4F2EE\]\/55:not(.keep-dark):not(.keep-dark *
   color: rgba(20, 20, 22, 0.56);
 }
 
+html[data-theme="light"] .text-\[\#F4F2EE\]\/35:not(.keep-dark):not(.keep-dark *) {
+  color: rgba(20, 20, 22, 0.36);
+}
+
 html[data-theme="light"] .text-\[\#8E8A82\]:not(.keep-dark):not(.keep-dark *) {
   color: #5c574f;
 }
@@ -743,5 +747,250 @@ html[data-lamp-wave="off"] .lamp-ignition-bloom {
   }
   100% {
     transform: translate3d(clamp(74px, 19vw, 175px), -34px, 0) scale(1);
+  }
+}
+
+/* =========================================================
+   SECRET STICKMAN EASTER EGG — Lightweight SVG/CSS Motion
+   ========================================================= */
+.stickman-ledge {
+  position: fixed;
+  height: 1px;
+  transform-origin: left center;
+  transition: opacity 0.45s ease, background-color 0.35s ease;
+}
+
+.stickman-matchbox {
+  position: fixed;
+  width: 14px;
+  height: 9px;
+  border: 1.5px solid;
+  border-radius: 1.5px;
+  transition: border-color 0.35s ease, background-color 0.35s ease;
+}
+
+.stickman-matchbox-strip {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  bottom: 1px;
+  width: 3px;
+  background-color: #e45235;
+  opacity: 0.85;
+}
+
+.stickman-reach-glow {
+  position: fixed;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 224, 150, 0.72) 0%, transparent 72%);
+  animation: stickman-lamp-pop 380ms ease-out forwards;
+}
+
+@keyframes stickman-lamp-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.stickman-actor {
+  position: fixed;
+  left: 0;
+  top: calc(var(--stick-floor-y, 92px) - 54px);
+  width: 52px;
+  height: 60px;
+  margin-left: -24px;
+  transform-origin: 22px 54px;
+  transform: translate3d(var(--stick-current-x, 100px), 0, 0) scale(var(--stick-scale, 1));
+  transition: transform var(--stick-dur, 700ms) cubic-bezier(0.25, 0.8, 0.25, 1);
+  will-change: transform;
+}
+
+.stickman-actor.is-leaving {
+  transform: translate3d(var(--stick-current-x, -60px), 0, 0) scale(calc(var(--stick-scale, 1) * -1), var(--stick-scale, 1));
+}
+
+.stickman-svg {
+  overflow: visible;
+  transition: color 0.35s ease;
+}
+
+/* Natural leg & arm walking swing */
+.stickman-actor.is-walking .stickman-leg-front {
+  transform-origin: 22px 38px;
+  animation: stickman-leg-a 320ms ease-in-out infinite alternate;
+}
+
+.stickman-actor.is-walking .stickman-leg-back {
+  transform-origin: 22px 38px;
+  animation: stickman-leg-b 320ms ease-in-out infinite alternate;
+}
+
+.stickman-actor.is-walking .stickman-arm-back {
+  transform-origin: 22px 25px;
+  animation: stickman-leg-a 320ms ease-in-out infinite alternate;
+}
+
+.stickman-actor.is-walking .stickman-head {
+  animation: stickman-bob 320ms ease-in-out infinite;
+}
+
+@keyframes stickman-leg-a {
+  from { transform: rotate(-22deg); }
+  to { transform: rotate(22deg); }
+}
+
+@keyframes stickman-leg-b {
+  from { transform: rotate(22deg); }
+  to { transform: rotate(-22deg); }
+}
+
+@keyframes stickman-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.8px); }
+}
+
+/* Strike 1 (fail) and Strike 2 (lit) flick motion */
+.stickman-phase-strike-1 .stickman-arm-front {
+  transform-origin: 22px 25px;
+  animation: stickman-strike-fail 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.stickman-phase-strike-1 .stickman-head {
+  animation: stickman-shrug 480ms ease-in-out 180ms both;
+}
+
+@keyframes stickman-strike-fail {
+  0% { transform: rotate(0deg); }
+  35% { transform: rotate(-18deg); }
+  65% { transform: rotate(22deg); }
+  100% { transform: rotate(2deg); }
+}
+
+@keyframes stickman-shrug {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(-10deg) translateY(1px); }
+}
+
+.stickman-phase-strike-2 .stickman-arm-front {
+  transform-origin: 22px 25px;
+  animation: stickman-strike-success 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes stickman-strike-success {
+  0% { transform: rotate(-6deg); }
+  40% { transform: rotate(24deg); }
+  100% { transform: rotate(-12deg); }
+}
+
+/* Sparks puff on first failed strike */
+.stickman-sparks {
+  animation: stickman-spark-pop 340ms ease-out forwards;
+}
+
+@keyframes stickman-spark-pop {
+  0% { opacity: 0; transform: scale(0.5); }
+  30% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.35) translate(2px, -3px); }
+}
+
+/* Tiny warm flickering match flame */
+.stickman-flame {
+  transform-origin: 0px 0px;
+  animation: stickman-flame-flicker 180ms ease-in-out infinite alternate;
+}
+
+@keyframes stickman-flame-flicker {
+  from { transform: scale(0.92, 0.96) rotate(-3deg); }
+  to { transform: scale(1.06, 1.08) rotate(3deg); }
+}
+
+/* Thumbs-up friendly bounce */
+.stickman-arm-front.is-thumbs-up {
+  transform-origin: 22px 25px;
+  animation: stickman-thumb-pop 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes stickman-thumb-pop {
+  0% { transform: rotate(14deg) scale(0.92); }
+  55% { transform: rotate(-8deg) scale(1.06); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+/* Tiny handwritten closing note */
+.stickman-note {
+  position: fixed;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  opacity: 0;
+  transform: translate3d(0, 6px, 0) rotate(-2.5deg);
+  transition:
+    opacity 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 380ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 300ms ease,
+    background-color 300ms ease;
+}
+
+.stickman-note.is-visible {
+  opacity: 0.92;
+  transform: translate3d(0, 0, 0) rotate(-2.5deg);
+}
+
+@media (max-width: 480px) {
+  .stickman-note {
+    font-size: 13px;
+  }
+}
+
+.stickman-off-click {
+  position: fixed;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -15px;
+  border-radius: 9999px;
+  border: 1px solid rgba(20, 20, 22, 0.35);
+  animation: stickman-lamp-pop 340ms ease-out forwards;
+}
+
+.stickman-phase-reach-off .stickman-arm-front {
+  transform-origin: 22px 25px;
+  animation: stickman-reach-tap 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes stickman-reach-tap {
+  0% { transform: rotate(8deg); }
+  45% { transform: rotate(-10deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.stickman-phase-nod .stickman-head {
+  animation: stickman-nod-head 420ms ease-in-out both;
+}
+
+@keyframes stickman-nod-head {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(2px) rotate(6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stickman-stage {
+    display: none !important;
   }
 }

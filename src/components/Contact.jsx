@@ -149,19 +149,26 @@ export function Contact({ onBackToTop }) {
           </div>
         </div>
 
+        {/* Minimal unique visitor analytics strip */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: 0.7, ease: EDITORIAL_EASE }}
+          className="mt-14 sm:mt-20 md:mt-24 pt-7 border-t border-[#F4F2EE]/[0.08]"
+        >
+          <VisitorCounter />
+        </motion.div>
+
         {/* Minimal footer bar with social icons */}
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.8, ease: EDITORIAL_EASE }}
-          className="mt-14 sm:mt-20 md:mt-24 pt-6 border-t border-[#F4F2EE]/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] uppercase tracking-[0.18em] text-[#8E8A82]"
+          className="mt-7 pt-6 border-t border-[#F4F2EE]/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] uppercase tracking-[0.18em] text-[#8E8A82]"
         >
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
-            <span>© {new Date().getFullYear()} {profile.name}</span>
-            <span aria-hidden="true" className="hidden sm:inline-block h-3 w-[1px] bg-[#F4F2EE]/15" />
-            <VisitorCounter />
-          </div>
+          <span>© {new Date().getFullYear()} {profile.name}</span>
 
           <div className="flex flex-wrap items-center gap-3 sm:gap-5">
             <a
